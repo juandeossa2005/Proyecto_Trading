@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diario de Trading</title>
+  <meta name="theme-color" content="#0e141b">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪙</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>Diario de Trading</h1>
+      <span class="muted" id="subtitle"></span>
+    </div>
+    <div class="top-actions">
+      <div class="seg" role="group" aria-label="Periodo de las estadísticas">
+        <button type="button" data-scope="month" class="on">Este mes</button>
+        <button type="button" data-scope="all">Todo</button>
+      </div>
+      <button class="btn primary" id="btnNew" type="button">+ Registrar trade</button>
+      <button class="btn ghost" id="btnSettings" type="button" aria-label="Ajustes">Ajustes</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="kpis" id="kpis" aria-label="Resumen"></section>
+
+    <section class="layout">
+      <div class="panel cal-panel">
+        <div class="cal-head">
+          <div class="cal-nav">
+            <button class="icon" id="prev" type="button" aria-label="Mes anterior">‹</button>
+            <h2 id="monthTitle"></h2>
+            <button class="icon" id="next" type="button" aria-label="Mes siguiente">›</button>
+            <button class="btn ghost small" id="today" type="button">Hoy</button>
+          </div>
+          <div class="cal-total" id="monthTotal"></div>
+        </div>
+        <div class="cal-scroll">
+          <div class="cal" id="cal"></div>
+        </div>
+      </div>
+
+      <aside class="side">
+        <div class="panel">
+          <h3>Curva de capital</h3>
+          <div id="equity"></div>
+        </div>
+        <div class="panel">
+          <h3>Por símbolo</h3>
+          <div id="bySymbol"></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="panel">
+      <div class="list-head">
+        <h3>Operaciones</h3>
+        <div class="filters">
+          <select id="fSymbol" aria-label="Filtrar por símbolo"></select>
+          <input id="fSearch" type="search" placeholder="Buscar en notas…" aria-label="Buscar">
+          <button class="btn ghost small" id="btnCsv" type="button">Exportar CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap"><table id="tbl"></table></div>
+    </section>
+  </main>
+
+  <!-- Registrar / editar -->
+  <dialog id="dlg">
+    <form id="form" method="dialog" autocomplete="off">
+      <div class="dlg-head">
+        <h2 id="dlgTitle">Registrar trade</h2>
+        <button class="icon" type="button" data-close aria-label="Cerrar">×</button>
+      </div>
+
+      <div class="chips" id="chips" aria-label="Símbolos frecuentes"></div>
+
+      <div class="grid">
+        <label>Símbolo
+          <input name="symbol" list="symbols" required placeholder="XAUUSD, XAUEUR, EURUSD…">
+          <datalist id="symbols"></datalist>
+        </label>
+        <label>Tipo
+          <select name="side">
+            <option value="buy">Compra</option>
+            <option value="sell">Venta</option>
+          </select>
+        </label>
+        <label>Fecha
+          <input name="date" type="date" required>
+        </label>
+        <label>Hora <span class="opt">opcional</span>
+          <input name="time" type="time">
+        </label>
+        <label>Lotes <span class="opt">opcional</span>
+          <input name="volume" type="number" step="any" min="0" inputmode="decimal" placeholder="0.01">
+        </label>
+        <label class="profit">Resultado (ganancia o pérdida)
+          <input name="profit" type="number" step="any" inputmode="decimal" required placeholder="-16.97">
+        </label>
+        <label>Precio de entrada <span class="opt">opcional</span>
+          <input name="entry" type="number" step="any" inputmode="decimal">
+        </label>
+        <label>Precio de salida <span class="opt">opcional</span>
+          <input name="exit" type="number" step="any" inputmode="decimal">
+        </label>
+        <label class="wide">Nota <span class="opt">opcional</span>
+          <textarea name="note" rows="2" placeholder="Qué viste, qué emoción sentiste, qué harías distinto"></textarea>
+        </label>
+      </div>
+
+      <div class="dlg-day" id="dayList"></div>
+
+      <div class="dlg-foot">
+        <button class="btn danger" id="btnDelete" type="button" hidden>Eliminar</button>
+        <span class="spacer"></span>
+        <button class="btn ghost" type="button" data-close>Cancelar</button>
+        <button class="btn primary" id="btnSave" type="submit">Guardar trade</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Ajustes -->
+  <dialog id="dlgSet">
+    <form method="dialog" id="formSet">
+      <div class="dlg-head">
+        <h2>Ajustes</h2>
+        <button class="icon" type="button" data-close aria-label="Cerrar">×</button>
+      </div>
+      <div class="grid">
+        <label>Moneda de la cuenta
+          <select name="currency">
+            <option>USD</option><option>EUR</option><option>COP</option><option>GBP</option><option>MXN</option>
+          </select>
+        </label>
+        <label>Saldo inicial <span class="opt">para calcular % de retorno</span>
+          <input name="balance" type="number" step="any" min="0" inputmode="decimal" placeholder="1000">
+        </label>
+      </div>
+      <h3 class="sub">Copia de seguridad</h3>
+      <p class="muted small-text">Tus datos viven en este navegador. Exporta una copia de vez en cuando, o para pasarlos a otro dispositivo.</p>
+      <div class="row">
+        <button class="btn ghost" id="btnExport" type="button">Descargar copia (JSON)</button>
+        <button class="btn ghost" id="btnImport" type="button">Importar copia</button>
+        <input id="fileImport" type="file" accept="application/json" hidden>
+      </div>
+      <div class="dlg-foot">
+        <button class="btn danger" id="btnWipe" type="button">Borrar todo</button>
+        <span class="spacer"></span>
+        <button class="btn primary" type="submit">Listo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name": "diario-de-trading",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Diario de trading simple: registra operaciones, calendario de ganancias diarias, semanales y mensuales.",
+  "scripts": { "dev": "npx serve ." }
+}
